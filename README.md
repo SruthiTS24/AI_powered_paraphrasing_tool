@@ -29,29 +29,29 @@ pip install transformers sentencepiece torch language-tool-python sentence-trans
 
 ## Project Structure (Notebook Blocks)
 
-### Block 1 — Install Dependencies
+### Step 1 — Install Dependencies
 Installs all required libraries: `transformers` and `sentencepiece` for the T5 model, `torch` as the deep learning backend, `language-tool-python` for grammar checking, `sentence-transformers` for similarity scoring, and `rouge-score`/`sacrebleu` for evaluation metrics.
 
-### Block 2 — Imports
+### Step 2 — Imports
 Imports the model classes (`AutoTokenizer`, `AutoModelForSeq2SeqLM`), the grammar checker, similarity model, and evaluation metric libraries used throughout the pipeline.
 
-### Block 3 — Load the Paraphrasing Model
+### Step 3 — Load the Paraphrasing Model
 Loads the T5 tokenizer and model (`ramsrigouthamg/t5_paraphraser`) from the Hugging Face Hub, and moves the model to GPU if available, otherwise CPU. Model weights are cached locally after the first download.
 
-### Block 4 — Paraphrase Generation
+### Step 4 — Paraphrase Generation
 Defines `generate_paraphrases()`, which tokenizes the input with the required `"paraphrase: "` prefix and generates multiple candidates using **sampling-based generation** (`do_sample=True`, `top_k=50`, `top_p=0.92`, `temperature=0.8`, `repetition_penalty=1.2`) rather than deterministic beam search. Sampling was chosen after testing showed beam search tends to return output nearly identical to the input on simple sentences.
 
-### Block 5 — Load Quality-Check Tools
+### Step 5 — Load Quality-Check Tools
 Initializes the three tools used to evaluate output quality: `LanguageTool` (grammar/spelling), a Sentence-BERT model (semantic similarity), and a ROUGE scorer.
 
-### Block 6 — Quality-Check Functions
+### Step 6 — Quality-Check Functions
 Defines the evaluation functions:
 - `check_grammar()` — detects grammar/spelling issues and returns a corrected version of the text
 - `semantic_similarity()` — cosine similarity between sentence embeddings of the original and paraphrase (0–1; higher = meaning better preserved)
 - `rouge_l_score()` — longest common subsequence overlap between original and paraphrase
 - `bleu_score()` — standard n-gram precision metric
 
-### Block 7 — Pipeline Execution and Evaluation
+### Step 7 — Pipeline Execution and Evaluation
 Runs the full pipeline across a set of test sentences: generates 5 candidates per sentence, filters out exact copies of the original, selects the candidate with highest semantic similarity, applies a **minimum similarity threshold (0.75)** with fallback to the corrected original if no candidate qualifies, grammar-corrects the result, and scores it. Results are compiled into a pandas summary table with per-example and averaged metrics.
 
 ## Sample Results
