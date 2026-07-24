@@ -71,14 +71,17 @@ Runs the full pipeline across a set of test sentences: generates 5 candidates pe
 - **Grammar correction applied after paraphrase selection**, not before — corrections are evaluated against the final output shown to the user, not an intermediate draft.
 
 ## Known Limitations
-
-- **Redundant phrasing**: occasionally produces two sentences restating the same idea rather than one clean rewrite (observed on the genetic-variation example).
-- **Domain-specific terminology risk**: general-purpose grammar correction can misidentify valid domain acronyms (e.g. gene symbols) as spelling errors and "correct" them into different, unrelated-but-real terms. Not fixed in this version; test inputs were chosen to avoid this trigger.
-- **Subtle logical shifts undetected by similarity scoring**: embedding-based similarity reliably catches topical/lexical drift but can miss changes to logical structure — e.g. a contrastive "but" being reworded into a conditional "if," which changes the meaning of the sentence without changing much vocabulary.
-- **Limited diversity on short, already-clean sentences**: the model tends toward conservative, minor edits when the input is already simply and clearly phrased.
+- Some paraphrases may contain redundant wording or repeated ideas.
+- General-purpose grammar correction may incorrectly modify domain-specific terminology or scientific abbreviations.
+- Semantic similarity models may overlook subtle logical changes despite high similarity scores.
+- Short, already well-written sentences often receive only minor edits.
 
 ## Conclusion
 
-This tool demonstrates a complete, working paraphrasing pipeline: transformer-based generation, automated candidate selection grounded in semantic similarity, a safety fallback against low-quality output, and multi-metric evaluation (similarity, ROUGE-L, BLEU, grammar). Across four varied test sentences, it achieved strong average meaning preservation (0.94 similarity) while producing genuinely reworded output (0.70 average ROUGE-L, confirming wording changed rather than being copied).
 
-The evaluation process also surfaced real limitations — hallucination risk under high-temperature sampling, blind spots in similarity scoring for logical-structure changes, and grammar-correction risk on domain-specific vocabulary — which were diagnosed and, where appropriate, mitigated through design choices like the similarity threshold and candidate filtering. These limitations are documented rather than hidden, since understanding where an NLP tool is unreliable is as important as demonstrating where it works.
+This project demonstrates a complete transformer-based paraphrasing pipeline that combines modern NLP generation with automated quality control.
+
+Rather than accepting the first generated sentence, the system evaluates multiple paraphrases, selects the one that best preserves meaning, applies grammar correction, and validates the result using Semantic Similarity, ROUGE-L, and BLEU.
+
+The project also documents practical limitations such as hallucination risk, conservative rewriting of simple sentences, and challenges with domain-specific vocabulary. These observations informed design choices such as candidate filtering, similarity-based ranking, and a quality threshold with fallback, making the pipeline more reliable for real-world use.
+
